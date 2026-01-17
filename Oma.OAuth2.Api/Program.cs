@@ -1,8 +1,13 @@
+using Microsoft.AspNetCore.Mvc;
+
+using Oma.OAuth2.Api.DTO;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
-
+builder.Services.Configure<AuthorizationServerMetadata>(builder.Configuration.GetSection("AuthorizationServerMetadata"));
 builder.Services.AddControllers();
+
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
@@ -15,6 +20,23 @@ if (app.Environment.IsDevelopment())
     app.UseSwagger();
     app.UseSwaggerUI();
 }
+
+app.UseExceptionHandler((error) =>
+{
+    error.Run(async context =>
+    {
+        var problem = new ProblemDetails
+        {
+            Status = StatusCodes.Status500InternalServerError,
+            Title = "Unexpected Error",
+            Type = "https://httpstatuses.com/500"
+        };
+        context.Response.ContentType = "application/problem+json";
+        context.Response.StatusCode = problem.Status!.Value;
+
+        await context.Response.WriteAsJsonAsync(problem);
+    });
+});
 
 app.UseHttpsRedirection();
 
