@@ -3,14 +3,15 @@ using System.Net;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Options;
 
-using Oma.OAuth2.Api.DTO;
+using Oma.OAuth2.Api.Models;
+using Oma.OAuth2.Api.Keys;
 
 namespace Oma.OAuth2.Api.Controllers;
 
 [ApiController]
 [Route("/.well-known")]
 [Produces("application/json")]
-public class WellKnownController(IOptions<AuthorizationServerMetadata> options) : ControllerBase
+public class WellKnownController(IRsaKeyStore rsaKeyStore, IOptions<AuthorizationServerMetadata> options) : ControllerBase
 {
     [HttpGet("openid-configuration")]
     [ProducesResponseType(typeof(AuthorizationServerMetadata), (int)HttpStatusCode.OK)]
@@ -20,9 +21,9 @@ public class WellKnownController(IOptions<AuthorizationServerMetadata> options) 
     }
 
     [HttpGet("jwks.json")]
-    [ProducesResponseType(typeof(AuthorizationServerMetadata), (int)HttpStatusCode.OK)]
+    [ProducesResponseType(typeof(JwksResponse), (int)HttpStatusCode.OK)]
     public IActionResult GetJwks()
     {
-        return Ok(new { keys = (object[])[] });
+        return Ok(new JwksResponse { Keys = [rsaKeyStore.PublicJwk] });
     }
 }

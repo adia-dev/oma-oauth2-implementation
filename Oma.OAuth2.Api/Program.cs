@@ -1,12 +1,18 @@
 using Microsoft.AspNetCore.Mvc;
 
-using Oma.OAuth2.Api.DTO;
+using Oma.OAuth2.Api.Models;
+using Oma.OAuth2.Api.Keys;
+using Oma.OAuth2.Api.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.Configure<AuthorizationServerMetadata>(builder.Configuration.GetSection("AuthorizationServerMetadata"));
 builder.Services.AddControllers();
+
+builder.Services.AddSingleton<IRsaKeyStore, RsaKeyStore>();
+builder.Services.AddSingleton<IAuthCodeStore, InMemoryAuthCodeStore>();
+builder.Services.AddHostedService<AuthCodeCleanupService>();
 
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
 builder.Services.AddEndpointsApiExplorer();

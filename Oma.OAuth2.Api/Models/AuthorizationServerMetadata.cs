@@ -1,6 +1,6 @@
 using System.Text.Json.Serialization;
 
-namespace Oma.OAuth2.Api.DTO;
+namespace Oma.OAuth2.Api.Models;
 
 public record AuthorizationServerMetadata
 {
