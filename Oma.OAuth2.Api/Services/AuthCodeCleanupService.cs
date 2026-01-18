@@ -7,7 +7,6 @@ internal sealed class AuthCodeCleanupService(IAuthCodeStore store, ILogger<AuthC
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
-        // Lab cadence
         var period = TimeSpan.FromSeconds(30);
 
         while (!stoppingToken.IsCancellationRequested)

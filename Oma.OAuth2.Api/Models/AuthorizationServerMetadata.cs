@@ -22,6 +22,9 @@ public record AuthorizationServerMetadata
     [JsonPropertyName("response_types_supported")]
     public required string[] ResponseTypesSupported { get; init; } = ["code", "token"];
 
+    [JsonPropertyName("token_endpoint_auth_methods_supported")]
+    public required string[] TokenEndpointAuthMethodsSupported { get; init; } = ["client_secret_post", "client_secret_basic"];
+
     [JsonPropertyName("jwks_uri")]
     public required string JwksUri { get; init; }
 }

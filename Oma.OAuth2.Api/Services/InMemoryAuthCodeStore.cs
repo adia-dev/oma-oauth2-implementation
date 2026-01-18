@@ -13,15 +13,15 @@ public sealed class InMemoryAuthCodeStore : IAuthCodeStore
 
     public ValueTask StoreAsync(AuthorizationCodeRecord record, CancellationToken ct)
     {
-        _codes[record.CodeHash] = record;
+        _codes[record.AuthorizationCodeHash] = record;
         return ValueTask.CompletedTask;
     }
 
-    public ValueTask<AuthorizationCodeRecord?> TryConsumeAsync(string rawCode, CancellationToken ct)
+    public ValueTask<AuthorizationCodeRecord?> TryConsumeAsync(string rawAuthorizationCode, CancellationToken ct)
     {
-        var codeHash = HashCode(rawCode);
+        var authorizationCodeHash = HashCode(rawAuthorizationCode);
 
-        if (!_codes.TryRemove(codeHash, out var record))
+        if (!_codes.TryRemove(authorizationCodeHash, out var record))
             return ValueTask.FromResult<AuthorizationCodeRecord?>(null);
 
         if (record.ExpiresAt <= DateTimeOffset.UtcNow)
@@ -46,9 +46,9 @@ public sealed class InMemoryAuthCodeStore : IAuthCodeStore
         return removed;
     }
 
-    public static string HashCode(string rawCode)
+    public static string HashCode(string rawAuthorizationCode)
     {
-        var bytes = System.Text.Encoding.UTF8.GetBytes(rawCode);
+        var bytes = System.Text.Encoding.UTF8.GetBytes(rawAuthorizationCode);
         var hash = SHA256.HashData(bytes);
         return Base64UrlEncoder.Encode(hash);
     }
